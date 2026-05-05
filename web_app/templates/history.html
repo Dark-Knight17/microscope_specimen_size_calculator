@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">Calculation History</h4>
+        <div class="input-group w-auto">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search user or microscope...">
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="historyTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Measured (mm)</th>
+                        <th>Microscope</th>
+                        <th>Real Size</th>
+                        <th>Date</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in history %}
+                    <tr>
+                        <td>{{ record.id }}</td>
+                        <td>{{ record.username }}</td>
+                        <td>{{ record.measured_size }}</td>
+                        <td>{{ record.microscope_type }}</td>
+                        <td><strong>{{ record.real_size }} {{ record.output_unit }}</strong></td>
+                        <td><small>{{ record.timestamp }}</small></td>
+                        <td>
+                            {% if record.image_path %}
+                            <a href="{{ url_for('uploaded_file', filename=record.image_path.split('/')[-1]) }}" target="_blank">
+                                View
+                            </a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="/delete/{{ record.id }}" method="post" onsubmit="return confirm('Delete this record?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">No records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    let query = this.value.toLowerCase();
+    let rows = document.querySelectorAll('#historyTable tbody tr');
+    
+    rows.forEach(row => {
+        let text = row.innerText.toLowerCase();
+        row.style.display = text.includes(query) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

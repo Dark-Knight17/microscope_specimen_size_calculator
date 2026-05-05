@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">New Calculation</h4>
+            </div>
+            <div class="card-body">
+                <form action="/calculate" method="post" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required minlength="3">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="measured_size" class="form-label">Measured Size (mm)</label>
+                            <input type="number" step="any" class="form-control" id="measured_size" name="measured_size" required min="0.000001">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="microscope_type" class="form-label">Microscope Type</label>
+                            <select class="form-select" id="microscope_type" name="microscope_type" required>
+                                {% for name in microscopes %}
+                                <option value="{{ name }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="output_unit" class="form-label">Output Unit</label>
+                            <select class="form-select" id="output_unit" name="output_unit" required>
+                                {% for unit in units %}
+                                <option value="{{ unit }}" {% if unit == 'mm' %}selected{% endif %}>{{ unit }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="image" class="form-label">Specimen Image (Optional)</label>
+                        <input class="form-control" type="file" id="image" name="image" accept=".png, .jpg, .jpeg">
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Calculate & Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="card mt-4 border-success shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Calculation Result</h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="text-primary">{{ result.real_size_converted }} {{ result.output_unit }}</h2>
+                        <hr>
+                        <p class="mb-1"><strong>Formula:</strong> {{ result.formula }}</p>
+                        <p class="mb-0"><strong>Magnification:</strong> {{ result.magnification_factor }}x</p>
+                    </div>
+                    {% if result.image_url %}
+                    <div class="col-md-4 text-center">
+                        <img src="{{ result.image_url }}" alt="Specimen" class="img-fluid rounded border shadow-sm" style="max-height: 150px;">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
